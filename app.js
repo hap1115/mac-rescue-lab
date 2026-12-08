@@ -70,7 +70,10 @@ function renderCase(result = null) {
   $("#case-detail").innerHTML = `<span class="tag">CASE ${c.id} · ${esc(c.cat)}</span><h2>${esc(c.title)}</h2><div class="scenario"><strong>生徒の画面</strong><p>${esc(c.scene)}</p></div><h3>${esc(c.question)}</h3><div class="choices">${c.options.map((o,i)=>`<button class="choice ${result!==null?(i===c.answer?'correct':i===result?'wrong':''):''}" data-choice="${i}" ${result!==null?'disabled':''}>${esc(o)}</button>`).join('')}</div>${result===null?'<p class="hint">選択すると、実際の操作と確認方法を表示します。</p>':`<div class="feedback ${result===c.answer?'':'bad'}" role="status"><strong>${result===c.answer?'正解です':'もう一度、画面の手がかりを見てみましょう'}</strong><p>${esc(c.why)}</p><h3>授業での操作</h3><ol class="steps">${c.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="source">根拠：<a href="${s[1]}" target="_blank" rel="noopener noreferrer">${esc(s[0])}</a></p><div class="actions"><button class="btn" data-retry>同じケースをやり直す</button><button class="btn primary" data-next>次のケース</button></div></div>`}`;
 }
 function renderGuide() {
-  $("#guide-grid").innerHTML = cases.map((c,i) => `<article class="guide"><span class="tag">${esc(c.cat)} · ${c.id}</span><h3>${esc(c.title)}</h3><p>${esc(c.steps[0])}</p><button class="btn" data-open="${i}" style="margin-top:12px">操作手順を見る</button></article>`).join("");
+  $("#guide-grid").innerHTML = cases.map(c => {
+    const source = sources[c.source];
+    return `<article class="guide"><span class="tag">${esc(c.cat)} · ${c.id}</span><h3>${esc(c.title)}</h3><p>${esc(c.steps[0])}</p><details><summary class="btn">操作手順を見る</summary><ol class="steps">${c.steps.map(step => `<li>${esc(step)}</li>`).join("")}</ol><p class="source">根拠：<a href="${source[1]}" target="_blank" rel="noopener noreferrer">${esc(source[0])}</a></p></details></article>`;
+  }).join("");
 }
 document.addEventListener("click", e => {
   const v=e.target.closest("[data-view]"); if(v){show(v.dataset.view);return;}
@@ -79,7 +82,6 @@ document.addEventListener("click", e => {
   const choice=e.target.closest("[data-choice]"); if(choice){const n=Number(choice.dataset.choice),c=cases[selected];if(n===c.answer){done.add(c.id);try{localStorage.setItem("mac-rescue-lab-v1",JSON.stringify([...done]));}catch{}}renderCase(n);renderListSelectionOnly();return;}
   if(e.target.closest("[data-retry]")){renderCase();return;}
   if(e.target.closest("[data-next]")){selected=(selected+1)%cases.length;filter="すべて";renderList();return;}
-  const open=e.target.closest("[data-open]");if(open){selected=Number(open.dataset.open);filter="すべて";show("quiz");return;}
 });
 function renderListSelectionOnly(){document.querySelectorAll("[data-case]").forEach(b=>{const c=cases[Number(b.dataset.case)];b.innerHTML=`<small>${esc(c.id)} / ${esc(c.cat)} ${done.has(c.id)?'✓ 正解済み':''}</small><strong>${esc(c.title)}</strong>`;});}
 let sim={focus:true,english:false};
