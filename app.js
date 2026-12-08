@@ -1,0 +1,91 @@
+const sources = {
+  input: ["Apple：Macで別の言語を入力する", "https://support.apple.com/ja-jp/guide/mac-help/mchlp1406/mac"],
+  force: ["Apple：Macでアプリを強制的に終了する方法", "https://support.apple.com/ja-jp/102586"],
+  install: ["Minecraft Education：Mac Installation Guide", "https://edusupport.minecraft.net/hc/en-us/articles/360047118792-Mac-Installation-Guide"],
+  import: ["Minecraft Education：Troubleshoot Issue Importing Worlds and Templates", "https://edusupport.minecraft.net/hc/en-us/articles/4404970263572-Troubleshoot-Issue-Importing-Worlds-and-Templates"],
+  worlds: ["Minecraft Education：Learn to play Minecraft Education", "https://edusupport.minecraft.net/hc/en-us/articles/360047555131-Learn-to-play-Minecraft-Education"],
+  sign: ["Minecraft Education：Troubleshoot the Unable to Sign in Error Message", "https://edusupport.minecraft.net/hc/en-us/articles/4404977214740-Troubleshoot-the-Unable-to-Sign-in-Error-Message"],
+  code: ["Minecraft Education：Troubleshoot Code Builder Not Launching", "https://edusupport.minecraft.net/hc/en-us/articles/4404976874132-Troubleshoot-Code-Builder-Not-Launching"],
+  coding: ["Minecraft Education：Known Issues with Coding", "https://edusupport.minecraft.net/hc/en-us/articles/4404970114324-Known-Issues-with-Coding"],
+  connect: ["Minecraft Education：Troubleshoot the Unable to Connect to World Error", "https://edusupport.minecraft.net/hc/en-us/articles/4404977171732-Troubleshoot-the-Unable-to-Connect-to-World-Error"],
+  update: ["Minecraft Education：Update to a New Version", "https://edusupport.minecraft.net/hc/en-us/articles/360047705032-Update-to-a-New-Version-of-Minecraft-Education"],
+  screen: ["Apple：画面収録とシステムオーディオ録音へのアクセス", "https://support.apple.com/ja-jp/guide/mac-help/mchld6aa7d23/mac"],
+  mic: ["Apple：Macのマイクへのアクセスを制御する", "https://support.apple.com/ja-jp/guide/mac-help/mchla1b1e1fe/mac"],
+  macissues: ["Minecraft Education：Known Issues on Mac", "https://edusupport.minecraft.net/hc/en-us/articles/4404970007700-Known-Issues-on-Mac"]
+};
+
+const cases = [
+  {id:"01",cat:"入力",title:"Wを押しても動けない",scene:"Minecraftの画面にはチャット欄が開き、入力メニューは「あ」。Wを押すとチャット欄に「ｗ」と出る。",question:"最初に何を確認する？",options:["チャット欄をEscで閉じ、英字入力を選んでゲーム画面でWを試す","ワールドを削除して作り直す","Wi-Fiを切って接続し直す"],answer:0,why:"Wの入力先がチャット欄です。入力ソースも日本語なので、両方を順に確認します。",steps:["チャット欄に文字が入っていることを生徒と確認する。","Escでチャット欄を閉じる。入力メニューからABCなどの英字入力を選ぶ。","Minecraftの画面をクリックしてWを押し、移動するか確認する。"],source:"input"},
+  {id:"02",cat:"入力",title:"コマンドが全角になる",scene:"チャット欄に「／ｇｉｖｅ」と表示される。入力メニューは「あ」。コマンドを送っても期待した動作にならない。",question:"次に案内する操作は？",options:["入力メニューで英字入力を選び、半角の /give を入力し直す","大文字にするためShiftを押し続ける","ワールドを再インストールする"],answer:0,why:"見えている文字が全角です。入力ソースを切り替え、半角の記号と英数字で入力し直します。",steps:["入力した文字が全角か、エラー文が出ているか確認する。","メニューバーの入力メニューからABCなどの英字入力を選ぶ。","半角の / を含めてコマンドを入力し直し、送信後の結果を確認する。"],source:"input"},
+  {id:"03",cat:"ワールド",title:"ダブルクリックすると別のアプリが開く",scene:"配布された .mcworld をダブルクリックすると、Minecraft Educationではないアプリが起動する。",question:"ワールドを開くための適切な操作は？",options:["ファイルを右クリックして「このアプリケーションで開く」からMinecraft Educationを選ぶ","拡張子を .png に変える","ファイルの内容をテキストエディタに貼る"],answer:0,why:"Macのファイル関連付けを確認します。候補に見えなければ「その他」からアプリケーションを探せます。",steps:["Finderで配布ファイルの拡張子が .mcworld か確認する。","右クリック（またはControl＋クリック）→「このアプリケーションで開く」→「その他」を選ぶ。候補に出ない場合は「有効」を「すべてのアプリケーション」にしてMinecraft Educationを選ぶ。","Minecraft Educationでワールドが開くか確認する。代替としてゲーム内の「遊ぶ」→「インポート」からファイルを選ぶ。"],source:"import"},
+  {id:"04",cat:"ワールド",title:"配布ワールドが一覧にない",scene:"ダウンロードした .mcworld はFinderの「ダウンロード」にあるが、Minecraft Educationの「マイ ワールド」にはない。",question:"まだ行っていない可能性が高い操作は？",options:["Minecraft Educationの「遊ぶ」から「インポート」を選び .mcworld を指定する","Finderのファイルをゴミ箱に入れる","新しいワールドを作成する"],answer:0,why:"ダウンロードだけでは、ゲーム内のワールド一覧に取り込まれたとは限りません。",steps:["Finderの「ダウンロード」で .mcworld ファイルを見つける。","Minecraft Educationの「遊ぶ」→「インポート」を選択してそのファイルを指定する。","「マイ ワールド」に追加された名前を確認し、開いて教材の開始地点を確かめる。"],source:"worlds"},
+  {id:"05",cat:"起動・アカウント",title:"アプリを入れたつもりなのに見つからない",scene:"Macでインストール用ファイルをダウンロードしたが、DockにはMinecraft Educationが見当たらない。",question:"最初に確認する場所は？",options:["Finderの「アプリケーション」にMinecraft Educationがあるか確認する","Windowsのスタートメニューを開く","ワールドデータを削除する"],answer:0,why:"Macではインストーラを開き、アプリを「アプリケーション」フォルダへドラッグして導入します。Dockにないことだけでは未導入とは判断できません。",steps:["Finderで「アプリケーション」フォルダを開き、Minecraft Educationを探す。","なければ公式ダウンロードページからMac版のインストールファイルを確認し、表示に従ってアプリを「アプリケーション」へドラッグする。","アプリケーションから起動し、サインイン画面まで進むか確認する。権限不足の表示なら保護者・管理者に相談する。"],source:"install"},
+  {id:"06",cat:"起動・アカウント",title:"このメールではサインインできない",scene:"Minecraft Educationにメールを入れると、そのアドレスでサインインできないというメッセージが出る。",question:"まず確認する内容は？",options:["使用したメールがMinecraft Educationの利用資格のあるアカウントか確認する","パスワードを授業チャットに送ってもらう","Macを初期化する"],answer:0,why:"公式サポートは、入力したメールがライセンスと関連付いていない可能性を挙げています。パスワードを講師へ共有させません。",steps:["エラー文と、入力したアカウントの種類（学校・組織のものか）を確認する。パスワードは尋ねない。","利用資格のあるアカウントで再試行する。管理されたアカウントなら保護者・管理者へ利用資格を確認する。","同じエラーか、別の認証エラーに変わったか確認する。"],source:"sign"},
+  {id:"07",cat:"コード",title:"コードビルダーが開かない",scene:"Minecraft Educationは起動するが、コードビルダーの画面が正常に開かない。ワールドとMakeCode作品は残したい。",question:"安全な最初の対応は？",options:["作品をバックアップし、開ける画面ならコードビルダーのメニューからResetを試す","保存領域をすべて消す","まずMac版でWindowsのAppDataを削除する"],answer:0,why:"公式はコードビルダー内部のResetを案内しています。MacのWebKitキャッシュを触る手順はバックアップ後の追加対応です。",steps:["開ける作品があればリンクやバックアップを保存し、ワールドもエクスポートしておく。","コード画面を開ける場合は「More」→「Reset」を試す。","改善しなければMinecraft Educationの公式サポート手順を確認する。キャッシュ操作前にバックアップを取り、保存領域全体の削除は避ける。"],source:"code"},
+  {id:"08",cat:"コード",title:"Macで .mckd を読み込めない",scene:"MakeCodeの .mckd ファイルをMac上でインポートしようとしても読み込めない。別端末の作品を移したい。",question:"公式に記載された代替手段は？",options:["元端末のMakeCodeでリンクとしてエクスポートし、移行先でリンクからインポートする","ファイル名を .mcworld に書き換える","コードの保存領域を全部消す"],answer:0,why:"公式の既知の問題にはMacでの .mckd の入出力制限と、リンクを使う回避策が記載されています。",steps:["元端末のMakeCodeで「Export as Link」を選び、リンクを控える。","移行先でMinecraft EducationのMakeCodeを開き、「Import」からそのリンクを指定する。","作品名とブロックが表示されるか確認する。リンクの扱いは授業の共有ルールに従う。"],source:"coding"},
+  {id:"09",cat:"接続",title:"参加コードを入れても入れない",scene:"友だちのワールドに参加しようとすると「ワールドに接続できません」と出る。ホスト側はまだ設定画面にいる。",question:"ホスト側で最初に確認することは？",options:["ワールド内の一時停止メニュー→マルチプレイヤーでホストを開始しているか","参加者のMacを初期化する","チャット欄でWを押す"],answer:0,why:"ホストが開始していないと参加できません。開始済みなら、アカウントの組織、バージョン、ネットワークへ切り分けます。",steps:["ホストのワールドで一時停止メニューを開き「マルチプレイヤー」を確認する。","「ホストを開始」→確認を選んでから参加コードを共有する。","再参加を試す。失敗する場合は同じ組織のアカウントか、ホーム右下のバージョンが一致するか確認する。"],source:"connect"},
+  {id:"10",cat:"接続",title:"先生と生徒のバージョンが違う",scene:"ホストは接続可能だが、参加者のホーム画面右下のバージョンが先生のものと異なる。",question:"Mac側の更新手順は？",options:["ワールドをバックアップし、公式ダウンロードページからMac版の更新を確認する","Windowsのタスクスケジューラを起動する","参加コードを何度も入力する"],answer:0,why:"Minecraft EducationのMac版は公式案内上、手動で新しい版をインストールします。更新前はワールドのバックアップが重要です。",steps:["双方のホーム画面右下のバージョンを読み上げて照合する。","Macのワールドを .mcworld としてバックアップする。","公式のMac版ダウンロードから更新し、バージョンを再確認して参加する。授業中に時間が足りない場合は管理者・保護者と後で対応する。"],source:"update"},
+  {id:"11",cat:"Zoom",title:"画面共有が黒い・選べない",scene:"ZoomでMinecraft Educationの画面を共有しようとしても、画面が見えないか共有対象を選べない。",question:"Mac側で確認する設定は？",options:["システム設定の「プライバシーとセキュリティ」→「画面収録とシステムオーディオ録音」でZoomの許可を確認する","Minecraftのワールドを削除する","キーボードの入力ソースだけを変える"],answer:0,why:"Macはアプリの画面収録権限を管理しています。許可後にアプリの再起動が必要と表示されたら従います。",steps:["Zoomの共有対象がウインドウか画面全体か、黒くなる範囲を確認する。","Appleメニュー→「システム設定」→「プライバシーとセキュリティ」→「画面収録とシステムオーディオ録音」を開き、Zoomの許可状態を確認する。","変更後にZoomの再起動を求められたら行い、共有画面を相手側で確認する。権限が管理されている場合は保護者・管理者へ。"],source:"screen"},
+  {id:"12",cat:"Zoom",title:"声が相手に届かない",scene:"Zoom画面では会話が続いているが、生徒の声が聞こえない。Minecraftの音は聞こえている。",question:"最初の切り分けとして適切なのは？",options:["Zoomのミュートと入力デバイスを確認し、Macのマイク許可も確認する","画面収録の許可だけを変更する","ワールドをインポートし直す"],answer:0,why:"ゲーム音とマイク入力は別経路です。ZoomとmacOSのマイク設定を順に調べます。",steps:["Zoomのマイクがミュートか、正しいマイクを選択しているか確認する。","Appleメニュー→「システム設定」→「プライバシーとセキュリティ」→「マイク」でZoomの許可を確認する。","Zoomでマイクテストまたは短い返事をしてもらい、相手に届くか確認する。"],source:"mic"},
+  {id:"13",cat:"起動・アカウント",title:"画面が固まり操作できない",scene:"Minecraft Educationが数分反応せず、ほかのMacアプリは動く。まだワールドを保存できていないかもしれない。",question:"対応の順番は？",options:["少し待ってから反応を確認し、必要なら強制終了する前に未保存データの可能性を伝える","すぐにアプリとワールドを削除する","電源ボタンを長押しして必ず強制終了する"],answer:0,why:"強制終了では未保存の変更を失う場合があります。状況を確認してから最小限の操作をします。",steps:["アプリが一時的に重いだけか少し待ち、ほかのアプリの反応を確認する。","応答しなければAppleメニュー→「強制終了」からMinecraft Educationを選ぶ。未保存の変更が失われ得ることを伝える。","再起動後にワールドを確認し、必要なら直前のエクスポートから復元する。"],source:"force"},
+  {id:"14",cat:"コード",title:"NPCの日本語がうまく表示されない",scene:"Mac版でNPCやボードの日本語を編集しようとすると、文字が正しく扱われない。英数字の入力はできる。",question:"最も妥当な説明は？",options:["入力ソースだけでなく、製品の既知の制限の可能性を確認する","パスワードを変更する","参加コードを再発行する"],answer:0,why:"公式のMac既知の問題には、NPCやボードなどの非ラテン文字の編集・表示に関する制限が記載されています。環境ごとの再現は別途確認します。",steps:["日本語だけに起きるか、英数字でも起きるかを確認する。","入力ソースを確かめた上で、Mac版の既知の問題に該当する可能性を伝える。","授業では別の表示方法や英数字での一時的な代替を検討し、作品を保存して後で検証する。"],source:"macissues"}
+];
+
+// Rotate the answer position evenly so the first button is not a reliable shortcut.
+cases.forEach((c, i) => {
+  const correct = c.options[c.answer];
+  const distractors = c.options.filter((_, index) => index !== c.answer);
+  const position = i % c.options.length;
+  distractors.splice(position, 0, correct);
+  c.options = distractors;
+  c.answer = position;
+});
+
+let selected = 0, filter = "すべて";
+let done = new Set();
+try { const saved = JSON.parse(localStorage.getItem("mac-rescue-lab-v1") || "[]"); if (Array.isArray(saved)) done = new Set(saved.filter(x => cases.some(c => c.id === x))); } catch {}
+const $ = s => document.querySelector(s);
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function show(view) {
+  for (const id of ["home","quiz","keyboard","guide"]) $("#"+id).classList.toggle("hidden", id !== view);
+  document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view && b.closest(".tabs")));
+  if (view === "quiz") renderList();
+  if (view === "guide") renderGuide();
+  $("#home-progress").textContent = `${done.size} / ${cases.length} ケース正解`;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderFilters() {
+  const cats = ["すべて", ...new Set(cases.map(c => c.cat))];
+  $("#filters").innerHTML = cats.map(c => `<button class="${filter===c?'on':''}" data-filter="${esc(c)}" aria-pressed="${filter===c}">${esc(c)}</button>`).join("");
+}
+function renderList() {
+  renderFilters();
+  const visible = cases.map((c,i) => ({c,i})).filter(({c}) => filter === "すべて" || c.cat === filter);
+  if (!visible.some(({i}) => i === selected)) selected = visible[0].i;
+  $("#case-list").innerHTML = visible.map(({c,i}) => `<button data-case="${i}" class="${selected===i?'selected':''}" aria-current="${selected===i?'true':'false'}"><small>${esc(c.id)} / ${esc(c.cat)} ${done.has(c.id)?'✓ 正解済み':''}</small><strong>${esc(c.title)}</strong></button>`).join("");
+  renderCase();
+}
+function renderCase(result = null) {
+  const c = cases[selected], s = sources[c.source];
+  $("#case-detail").innerHTML = `<span class="tag">CASE ${c.id} · ${esc(c.cat)}</span><h2>${esc(c.title)}</h2><div class="scenario"><strong>生徒の画面</strong><p>${esc(c.scene)}</p></div><h3>${esc(c.question)}</h3><div class="choices">${c.options.map((o,i)=>`<button class="choice ${result!==null?(i===c.answer?'correct':i===result?'wrong':''):''}" data-choice="${i}" ${result!==null?'disabled':''}>${esc(o)}</button>`).join('')}</div>${result===null?'<p class="hint">選択すると、実際の操作と確認方法を表示します。</p>':`<div class="feedback ${result===c.answer?'':'bad'}" role="status"><strong>${result===c.answer?'正解です':'もう一度、画面の手がかりを見てみましょう'}</strong><p>${esc(c.why)}</p><h3>授業での操作</h3><ol class="steps">${c.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="source">根拠：<a href="${s[1]}" target="_blank" rel="noopener noreferrer">${esc(s[0])}</a></p><div class="actions"><button class="btn" data-retry>同じケースをやり直す</button><button class="btn primary" data-next>次のケース</button></div></div>`}`;
+}
+function renderGuide() {
+  $("#guide-grid").innerHTML = cases.map((c,i) => `<article class="guide"><span class="tag">${esc(c.cat)} · ${c.id}</span><h3>${esc(c.title)}</h3><p>${esc(c.steps[0])}</p><button class="btn" data-open="${i}" style="margin-top:12px">操作手順を見る</button></article>`).join("");
+}
+document.addEventListener("click", e => {
+  const v=e.target.closest("[data-view]"); if(v){show(v.dataset.view);return;}
+  const f=e.target.closest("[data-filter]"); if(f){filter=f.dataset.filter;renderList();return;}
+  const k=e.target.closest("[data-case]"); if(k){selected=Number(k.dataset.case);renderList();return;}
+  const choice=e.target.closest("[data-choice]"); if(choice){const n=Number(choice.dataset.choice),c=cases[selected];if(n===c.answer){done.add(c.id);try{localStorage.setItem("mac-rescue-lab-v1",JSON.stringify([...done]));}catch{}}renderCase(n);renderListSelectionOnly();return;}
+  if(e.target.closest("[data-retry]")){renderCase();return;}
+  if(e.target.closest("[data-next]")){selected=(selected+1)%cases.length;filter="すべて";renderList();return;}
+  const open=e.target.closest("[data-open]");if(open){selected=Number(open.dataset.open);filter="すべて";show("quiz");return;}
+});
+function renderListSelectionOnly(){document.querySelectorAll("[data-case]").forEach(b=>{const c=cases[Number(b.dataset.case)];b.innerHTML=`<small>${esc(c.id)} / ${esc(c.cat)} ${done.has(c.id)?'✓ 正解済み':''}</small><strong>${esc(c.title)}</strong>`;});}
+let sim={focus:true,english:false};
+function simRender(message=""){$("#kbd-status").textContent=`入力先: ${sim.focus?'チャット欄':'ゲーム画面'}　/　入力ソース: ${sim.english?'ABC':'あ'}`;$("#sim-result").textContent=message;$("#sim-input").disabled=!sim.focus;}
+$("#sim-focus").onclick=()=>{sim.focus=false;simRender("チャット欄を閉じました。入力ソースも確認しましょう。");};
+$("#sim-switch").onclick=()=>{sim.english=true;simRender("英字入力になりました。ゲーム画面でWを試しましょう。");};
+$("#sim-check").onclick=()=>simRender(sim.focus?"まだチャット欄に入力されています。Escで閉じましょう。":!sim.english?"ゲーム画面には戻りました。入力メニューをABCに切り替えましょう。":"移動できました。入力先と入力ソースの両方を確認できました。");
+$("#sim-reset").onclick=()=>{sim={focus:true,english:false};$("#sim-input").value="ｗ";simRender();};
+simRender();show("home");
