@@ -84,59 +84,86 @@ document.addEventListener("click", e => {
   if(e.target.closest("[data-next]")){selected=(selected+1)%cases.length;filter="すべて";renderList();return;}
 });
 function renderListSelectionOnly(){document.querySelectorAll("[data-case]").forEach(b=>{const c=cases[Number(b.dataset.case)];b.innerHTML=`<small>${esc(c.id)} / ${esc(c.cat)} ${done.has(c.id)?'✓ 正解済み':''}</small><strong>${esc(c.title)}</strong>`;});}
-let sim = {chat:true, english:false, gameFocus:false, moved:0, closed:false, switched:false, clicked:false};
-const simScene = $("#sim-scene"), simInput = $("#sim-input");
+function freshSim(mode="move") { return {mode,chat:true,english:false,gameFocus:false,moved:0,closed:false,switched:false,clicked:false,tried:false,success:false,log:[]}; }
+let sim=freshSim();
+const simScene=$("#sim-scene"),simInput=$("#sim-input");
+function simMenu(open) { $("#sim-menu-button").setAttribute("aria-expanded",String(open));$("#sim-menu").classList.toggle("hidden",!open); }
 function simRender(message="") {
-  $("#sim-chat").classList.toggle("hidden", !sim.chat);
-  $("#sim-menu").classList.toggle("hidden", !$("#sim-menu-button").getAttribute("aria-expanded").includes("true"));
-  $("#sim-menu-button").innerHTML = `<b>${sim.english?'ABC':'あ'}</b><span>⌄</span>`;
-  $("#sim-menu-button").setAttribute("aria-label", `入力ソース: ${sim.english?'ABC':'日本語'}。クリックして切り替え`);
-  $("#sim-chat-focus").textContent = sim.chat ? "チャット欄に入力中" : sim.gameFocus ? "ゲーム画面を操作中" : "画面外に操作先があります";
-  $("#sim-source").textContent = sim.english ? "ABC（英字）" : "あ（日本語）";
-  $("#sim-position").textContent = `座標: 0, 64, ${-sim.moved}`;
-  $("#sim-world").style.transform = `translateY(${Math.min(sim.moved, 3)*16}px) scale(${1+Math.min(sim.moved,3)*.045})`;
-  $("#sim-progress").textContent = `${Number(sim.closed)+Number(sim.switched)+Number(sim.clicked)+Number(sim.moved>0)} / 4 完了`;
-  for (const [id, ok] of [["close",sim.closed],["source",sim.switched],["click",sim.clicked],["walk",sim.moved>0]]) {
-    $("#step-"+id).classList.toggle("done", ok);
-  }
-  $("#sim-result").textContent = message || "まずWを押して、入力先を観察してください。";
-  $("#sim-result").classList.toggle("success", sim.moved>0);
+  const command=sim.mode==="command";
+  $("#sim-heading").textContent=command?"ゲーム画面で全角コマンドを直す":"ゲーム画面で「Wが効かない」を直す";
+  $("#sim-chat").classList.toggle("hidden",!sim.chat);
+  $("#sim-menu").classList.toggle("hidden",$("#sim-menu-button").getAttribute("aria-expanded")!=="true");
+  $("#sim-menu-button").innerHTML=`<b>${sim.english?'ABC':'あ'}</b><span>⌄</span>`;
+  $("#sim-menu-button").setAttribute("aria-label",`入力ソース: ${sim.english?'ABC':'日本語'}。クリックして切り替え`);
+  $("#sim-chat-focus").textContent=sim.chat?"チャット欄に入力中":sim.gameFocus?"ゲーム画面を操作中":"画面外に操作先があります";
+  $("#sim-source").textContent=sim.english?"ABC（英字）":"あ（日本語）";
+  $("#sim-position").textContent=`座標: 0, 64, ${-sim.moved}`;
+  $("#sim-world").style.transform=`translateY(${Math.min(sim.moved,3)*16}px) scale(${1+Math.min(sim.moved,3)*.045})`;
+  $("#sim-chatlog").innerHTML=(command?["先生: /give @s diamond 1 を試してみよう","生徒: 入れたけど動かない…"]:["先生: Wで前に進んでみよう","生徒: あれ、動かない…"]).map(x=>`<span>${esc(x)}</span>`).join("")+sim.log.map(x=>`<span class="${x.type}">${esc(x.text)}</span>`).join("");
+  $("#sim-case").textContent=command?"CASE 02 · コマンド":"CASE 01 · 入力";
+  $("#sim-title").textContent=command?"全角コマンドを直そう":"前に進める状態にしよう";
+  $("#sim-description").textContent=command?"全角の入力を送って反応を見てから、半角のコマンドを入力し直します。":"画面内のチャット、Macの入力メニュー、ゲーム画面を順番に操作します。";
+  $("#sim-key-hint").textContent=command?"Enterキーかチャット内の送信ボタンで試せます。Tでチャットを開けます。コマンドの実行にはゲーム内の権限が必要です。":"実際のキーボードのEsc・Wも使えます。スマートフォンでは画面内のキーを押してください。";
+  $("#sim-esc").classList.toggle("hidden",command);$("#sim-w").classList.toggle("hidden",command);
+  $("#sim-open-chat").classList.toggle("hidden",!command||sim.chat);$("#sim-send").classList.toggle("hidden",!command);
+  $("#sim-chat-hint").textContent=command?"コマンドを送る: Enter":"チャットを閉じる: Esc";
+  const steps=command?[["try","全角の文字列を送って反応を見る",sim.tried],["source","ABCを選ぶ",sim.switched],["send","半角の /give @s diamond 1 を送信",sim.success]]:[["close","Escでチャットを閉じる",sim.closed],["source","入力メニューでABCを選ぶ",sim.switched],["click","ゲーム画面をクリックする",sim.clicked],["walk","Wで前に進む",sim.moved>0]];
+  $("#sim-progress").textContent=`${steps.filter(x=>x[2]).length} / ${steps.length} 完了`;
+  $("#sim-checklist").innerHTML=steps.map(([id,label,ok])=>`<li id="step-${id}" class="${ok?'done':''}">${esc(label)}</li>`).join("");
+  $("#sim-result").textContent=message||(command?"全角のコマンドをEnterで送って、表示を確認してください。":"まずWを押して、入力先を観察してください。");
+  $("#sim-result").classList.toggle("success",command?sim.success:sim.moved>0);
 }
-function simMenu(open) { $("#sim-menu-button").setAttribute("aria-expanded", String(open)); $("#sim-menu").classList.toggle("hidden", !open); }
 function simEsc() {
-  if (!sim.chat) { simRender("チャット欄はすでに閉じています。ゲーム画面をクリックしましょう。"); return; }
+  if(!sim.chat){simRender(sim.mode==="command"?"Tでチャットを開き直せます。":"チャット欄はすでに閉じています。ゲーム画面をクリックしましょう。");return;}
   sim.chat=false;sim.closed=true;sim.gameFocus=false;simInput.blur();simMenu(false);
-  simRender("チャットを閉じました。上の入力メニューでABCを選び、ゲーム画面をクリックしてください。");
+  simRender(sim.mode==="command"?"チャットを閉じました。Tを押して開き直してください。":"チャットを閉じました。上の入力メニューでABCを選び、ゲーム画面をクリックしてください。");
 }
+function simOpenChat() {sim.chat=true;sim.gameFocus=false;simRender("チャットを開きました。入力欄でコマンドを試してください。");simInput.focus();}
 function simW() {
-  if (sim.chat) {
-    simInput.value += sim.english ? "w" : "ｗ";
-    simRender("Wがチャット欄に入りました。Escで閉じましょう。");
-  } else if (!sim.gameFocus) simRender("操作先がゲーム画面ではありません。景色をクリックしてください。");
-  else if (!sim.english) simRender("この演習では日本語入力中は移動できません。Macの入力メニューでABCを選びましょう。");
-  else { sim.moved++;simRender("前に進めました！ チャット・入力ソース・操作先を順に確認できました。"); }
+  if(sim.mode!=="move")return;
+  if(sim.chat){simInput.value+=sim.english?"w":"ｗ";simRender("Wがチャット欄に入りました。Escで閉じましょう。");}
+  else if(!sim.gameFocus)simRender("操作先がゲーム画面ではありません。景色をクリックしてください。");
+  else if(!sim.english)simRender("この演習では日本語入力中は移動できません。Macの入力メニューでABCを選びましょう。");
+  else{sim.moved++;simRender("前に進めました！ チャット・入力ソース・操作先を順に確認できました。");}
 }
+function simSend() {
+  if(sim.mode!=="command"||!sim.chat)return;
+  const value=simInput.value.trim();
+  if(!value){simRender("入力欄が空です。コマンドを入力してください。");return;}
+  sim.log.push({type:"",text:`入力: ${value}`});
+  const wide=value!==value.normalize("NFKC");
+  if(wide){sim.tried=true;sim.log.push({type:"sim-error",text:"エラー: 全角の記号や英数字ではコマンドとして認識されません"});simRender("「／」と「/」を見比べてください。ABCを選び、入力欄を半角で打ち直しましょう。");return;}
+  if(value==="/give @s diamond 1"){
+    if(!sim.english){simRender("文字は半角です。実機では通る場合があります。演習では入力メニューもABCに切り替えて確認しましょう。");return;}
+    sim.success=true;sim.log.push({type:"sim-ok",text:"模擬結果: 自分にダイヤモンドを1個渡しました"});
+    simRender(sim.tried?"成功です。全角のエラーを見て、入力ソースと文字を直せました。":"コマンドは成功しました。全角のエラーを観察する工程は未実施です。");return;
+  }
+  sim.log.push({type:"sim-error",text:"エラー: コマンドの構文を確認してください"});
+  simRender("/give、対象 @s、アイテム diamond、個数 1 の順に、半角スペースで区切ってください。");
+}
+function simReset(mode=sim.mode){sim=freshSim(mode);simInput.value=mode==="command"?"／ｇｉｖｅ　＠ｓ　ｄｉａｍｏｎｄ　１":"ｗ";simMenu(false);simRender();}
 $("#sim-menu-button").onclick=()=>simMenu($("#sim-menu-button").getAttribute("aria-expanded")!=="true");
-document.querySelectorAll("[data-sim-source]").forEach(button => button.onclick=()=>{
+document.querySelectorAll("[data-sim-source]").forEach(button=>button.onclick=()=>{
   sim.english=button.dataset.simSource==="abc";if(sim.english)sim.switched=true;simMenu(false);
-  simRender(sim.english?"ABCに切り替えました。Escでチャットを閉じ、ゲーム画面をクリックしてください。":"日本語入力に切り替えました。");
+  simRender(sim.english?sim.mode==="command"?"ABCになりました。入力欄の全角文字を消し、半角のコマンドを打ち直しましょう。":"ABCに切り替えました。Escでチャットを閉じ、ゲーム画面をクリックしてください。":"日本語入力に切り替えました。");
 });
-$("#sim-esc").onclick=simEsc;
-$("#sim-w").onclick=simW;
-$("#sim-chat-close").onclick=simEsc;
+document.querySelectorAll("[data-sim-mode]").forEach(button=>button.onclick=()=>{document.querySelectorAll("[data-sim-mode]").forEach(b=>{b.classList.toggle("on",b===button);b.setAttribute("aria-pressed",String(b===button));});simReset(button.dataset.simMode);});
+$("#sim-esc").onclick=simEsc;$("#sim-w").onclick=simW;$("#sim-chat-close").onclick=simEsc;
+$("#sim-open-chat").onclick=simOpenChat;$("#sim-send").onclick=simSend;
 simScene.onclick=()=>{
-  if(sim.chat){simInput.focus();simRender("チャット欄が開いています。Escで閉じましょう。");}
-  else{sim.gameFocus=true;sim.clicked=true;simScene.focus();simRender("ゲーム画面を操作中です。Wを押して前へ進みましょう。");}
+  if(sim.chat){simInput.focus();simRender("チャット欄が開いています。入力欄を確認してください。");}
+  else{sim.gameFocus=true;sim.clicked=true;simScene.focus();simRender(sim.mode==="command"?"Tでチャットを開き、コマンドを入力してください。":"ゲーム画面を操作中です。Wを押して前へ進みましょう。");}
 };
-simInput.addEventListener("input",()=>simRender("入力はチャット欄に入っています。Escで閉じましょう。"));
-simInput.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="w"&&!e.isComposing){e.preventDefault();simW();}});
+simInput.addEventListener("input",()=>simRender(sim.mode==="command"?"入力した文字の幅と、区切りのスペースを確認して送信しましょう。":"入力はチャット欄に入っています。Escで閉じましょう。"));
+simInput.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&sim.mode==="command"&&!e.isComposing){e.preventDefault();simSend();}
+  if(e.key.toLowerCase()==="w"&&sim.mode==="move"&&!e.isComposing){e.preventDefault();simW();}
+});
 document.addEventListener("keydown",e=>{
   if($("#keyboard").classList.contains("hidden"))return;
-  if(e.key==="Escape" && sim.chat){e.preventDefault();simEsc();return;}
-  if(e.key.toLowerCase()==="w" && !e.isComposing && e.target!==simInput && (e.target===simScene || e.target===document.body)) {e.preventDefault();simW();}
+  if(e.key==="Escape"&&sim.chat){e.preventDefault();simEsc();return;}
+  if(e.key.toLowerCase()==="t"&&sim.mode==="command"&&!sim.chat&&e.target===simScene){e.preventDefault();simOpenChat();return;}
+  if(e.key.toLowerCase()==="w"&&sim.mode==="move"&&!e.isComposing&&e.target!==simInput&&(e.target===simScene||e.target===document.body)){e.preventDefault();simW();}
 });
-$("#sim-reset").onclick=()=>{
-  sim={chat:true,english:false,gameFocus:false,moved:0,closed:false,switched:false,clicked:false};
-  simInput.value="ｗ";simMenu(false);simRender("最初の状態に戻しました。チャット欄にWを押してみましょう。");
-};
+$("#sim-reset").onclick=()=>simReset();
 simMenu(false);simRender();show("home");
