@@ -91,15 +91,16 @@ function simMenu(open) { $("#sim-menu-button").setAttribute("aria-expanded",Stri
 const keyRows = [
   [["ESC","esc"],...Array.from({length:12},(_,i)=>["F"+(i+1),"F"+(i+1)]),["LOCK","🔒"]],
   [["1","1","ぬ"],["2","2","ふ"],["3","3","あ"],["4","4","う"],["5","5","え"],["6","6","お"],["7","7","や"],["8","8","ゆ"],["9","9","よ"],["0","0","わ"],["-","-","ほ"],["^","^","へ"],["¥","¥","ー"],["BACKSPACE","⌫","",1.4]],
-  [["TAB","⇥","",1.3],["Q","Q","た"],["W","W","て"],["E","E","い"],["R","R","す"],["T","T","か"],["Y","Y","ん"],["U","U","な"],["I","I","に"],["O","O","ら"],["P","P","せ"],["@","@","゛"],["[","[","゜"],["ENTER","↵","",1.3]],
-  [["CTRL","control","",1.5],["A","A","ち"],["S","S","と"],["D","D","し"],["F","F","は"],["G","G","き"],["H","H","く"],["J","J","ま"],["K","K","の"],["L","L","り"],[";",";","れ"],[":",":","け"],["]","]","む"],["ENTER","return","",1.2]],
+  [["TAB","⇥","",1.3],["Q","Q","た"],["W","W","て"],["E","E","い"],["R","R","す"],["T","T","か"],["Y","Y","ん"],["U","U","な"],["I","I","に"],["O","O","ら"],["P","P","せ"],["@","@","゛"],["[","[","゜"],["ENTER","Enter ↵","",1.45]],
+  [["CTRL","control","",1.5],["A","A","ち"],["S","S","と"],["D","D","し"],["F","F","は"],["G","G","き"],["H","H","く"],["J","J","ま"],["K","K","の"],["L","L","り"],[";",";","れ"],[":",":","け"],["]","]","む"],["ENTER_GAP","", "",1.45]],
   [["SHIFT","⇧ shift","",1.8],["Z","Z","つ"],["X","X","さ"],["C","C","そ"],["V","V","ひ"],["B","B","こ"],["N","N","み"],["M","M","も"],[",",",","ね"],[".",".","る"],["/","/","め"],["_","_","ろ"],["SHIFT","⇧","",1.8]],
   [["CAPS","⇪","",1.1],["OPTION","option","",1.1],["CMD","⌘ command","",1.4],["ABC","英数","",1.2],["SPACE","space","",4.5],["KANA","かな","",1.2],["CMD","⌘ command","",1.4],["GLOBE","🌐","",1],["LEFT","◀","",1],["UP","▲","",.7],["DOWN","▼","",.7],["RIGHT","▶","",1]]
 ];
 function drawKeyboard(){
   $("#mac-keyboard").innerHTML=keyRows.map(row=>'<div class="mac-keyboard-row">'+row.map(([code,label,kana,width])=>{
+    if(code==="ENTER_GAP")return `<span class="mac-key-gap" style="--key-width:${width}" aria-hidden="true"></span>`;
     const classes=[["ABC","KANA"].includes(code)?"source-key":"",(/^F\d+$/.test(code)||["LOCK","TAB","CTRL","SHIFT","CAPS","OPTION","CMD","GLOBE","LEFT","UP","DOWN","RIGHT"].includes(code))?"func":"",code==="SPACE"?"space-key":""].join(" ");
-    return `<button type="button" class="mac-key ${classes}" data-vkey="${esc(code)}" style="--key-width:${width||1}" aria-label="${esc(label+(kana?' '+kana:''))}"><span>${esc(label)}</span>${kana?`<span class="key-kana">${esc(kana)}</span>`:''}</button>`;
+    return `<button type="button" class="mac-key ${classes} ${code==="ENTER"?"enter-key":""}" data-vkey="${esc(code)}" style="--key-width:${width||1}" aria-label="${esc(label+(kana?' '+kana:''))}"><span>${esc(label)}</span>${kana?`<span class="key-kana">${esc(kana)}</span>`:''}</button>`;
   }).join("")+'</div>').join("");
 }
 function simSetSource(english) {
@@ -121,7 +122,7 @@ function simVirtualKey(code) {
   }
   const symbol={SPACE:" ",TAB:" ","¥":"\\","^":"^","_":"_"}[code];
   const value=symbol??((/^[A-Z0-9]$/.test(code)||["@","[","]",";",":",",",".","/","-"].includes(code))?code.toLowerCase():null);
-  if(value===null){simRender("このキーは配列の確認用です。入力演習では英数・かな・文字・Esc・Returnを使います。");return;}
+  if(value===null){simRender("このキーは配列の確認用です。入力演習では英数・かな・文字・Esc・Enterを使います。");return;}
   const char=sim.english?value:value.replace(/ /g,"　").replace(/[!-~]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0));
   const a=simInput.selectionStart??simInput.value.length,b=simInput.selectionEnd??a;
   simInput.value=simInput.value.slice(0,a)+char+simInput.value.slice(b);
