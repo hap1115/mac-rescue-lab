@@ -84,10 +84,59 @@ document.addEventListener("click", e => {
   if(e.target.closest("[data-next]")){selected=(selected+1)%cases.length;filter="すべて";renderList();return;}
 });
 function renderListSelectionOnly(){document.querySelectorAll("[data-case]").forEach(b=>{const c=cases[Number(b.dataset.case)];b.innerHTML=`<small>${esc(c.id)} / ${esc(c.cat)} ${done.has(c.id)?'✓ 正解済み':''}</small><strong>${esc(c.title)}</strong>`;});}
-let sim={focus:true,english:false};
-function simRender(message=""){$("#kbd-status").textContent=`入力先: ${sim.focus?'チャット欄':'ゲーム画面'}　/　入力ソース: ${sim.english?'ABC':'あ'}`;$("#sim-result").textContent=message;$("#sim-input").disabled=!sim.focus;}
-$("#sim-focus").onclick=()=>{sim.focus=false;simRender("チャット欄を閉じました。入力ソースも確認しましょう。");};
-$("#sim-switch").onclick=()=>{sim.english=true;simRender("英字入力になりました。ゲーム画面でWを試しましょう。");};
-$("#sim-check").onclick=()=>simRender(sim.focus?"まだチャット欄に入力されています。Escで閉じましょう。":!sim.english?"ゲーム画面には戻りました。入力メニューをABCに切り替えましょう。":"移動できました。入力先と入力ソースの両方を確認できました。");
-$("#sim-reset").onclick=()=>{sim={focus:true,english:false};$("#sim-input").value="ｗ";simRender();};
-simRender();show("home");
+let sim = {chat:true, english:false, gameFocus:false, moved:0, closed:false, switched:false, clicked:false};
+const simScene = $("#sim-scene"), simInput = $("#sim-input");
+function simRender(message="") {
+  $("#sim-chat").classList.toggle("hidden", !sim.chat);
+  $("#sim-menu").classList.toggle("hidden", !$("#sim-menu-button").getAttribute("aria-expanded").includes("true"));
+  $("#sim-menu-button").innerHTML = `<b>${sim.english?'ABC':'あ'}</b><span>⌄</span>`;
+  $("#sim-menu-button").setAttribute("aria-label", `入力ソース: ${sim.english?'ABC':'日本語'}。クリックして切り替え`);
+  $("#sim-chat-focus").textContent = sim.chat ? "チャット欄に入力中" : sim.gameFocus ? "ゲーム画面を操作中" : "画面外に操作先があります";
+  $("#sim-source").textContent = sim.english ? "ABC（英字）" : "あ（日本語）";
+  $("#sim-position").textContent = `座標: 0, 64, ${-sim.moved}`;
+  $("#sim-world").style.transform = `translateY(${Math.min(sim.moved, 3)*16}px) scale(${1+Math.min(sim.moved,3)*.045})`;
+  $("#sim-progress").textContent = `${Number(sim.closed)+Number(sim.switched)+Number(sim.clicked)+Number(sim.moved>0)} / 4 完了`;
+  for (const [id, ok] of [["close",sim.closed],["source",sim.switched],["click",sim.clicked],["walk",sim.moved>0]]) {
+    $("#step-"+id).classList.toggle("done", ok);
+  }
+  $("#sim-result").textContent = message || "まずWを押して、入力先を観察してください。";
+  $("#sim-result").classList.toggle("success", sim.moved>0);
+}
+function simMenu(open) { $("#sim-menu-button").setAttribute("aria-expanded", String(open)); $("#sim-menu").classList.toggle("hidden", !open); }
+function simEsc() {
+  if (!sim.chat) { simRender("チャット欄はすでに閉じています。ゲーム画面をクリックしましょう。"); return; }
+  sim.chat=false;sim.closed=true;sim.gameFocus=false;simInput.blur();simMenu(false);
+  simRender("チャットを閉じました。上の入力メニューでABCを選び、ゲーム画面をクリックしてください。");
+}
+function simW() {
+  if (sim.chat) {
+    simInput.value += sim.english ? "w" : "ｗ";
+    simRender("Wがチャット欄に入りました。Escで閉じましょう。");
+  } else if (!sim.gameFocus) simRender("操作先がゲーム画面ではありません。景色をクリックしてください。");
+  else if (!sim.english) simRender("この演習では日本語入力中は移動できません。Macの入力メニューでABCを選びましょう。");
+  else { sim.moved++;simRender("前に進めました！ チャット・入力ソース・操作先を順に確認できました。"); }
+}
+$("#sim-menu-button").onclick=()=>simMenu($("#sim-menu-button").getAttribute("aria-expanded")!=="true");
+document.querySelectorAll("[data-sim-source]").forEach(button => button.onclick=()=>{
+  sim.english=button.dataset.simSource==="abc";if(sim.english)sim.switched=true;simMenu(false);
+  simRender(sim.english?"ABCに切り替えました。Escでチャットを閉じ、ゲーム画面をクリックしてください。":"日本語入力に切り替えました。");
+});
+$("#sim-esc").onclick=simEsc;
+$("#sim-w").onclick=simW;
+$("#sim-chat-close").onclick=simEsc;
+simScene.onclick=()=>{
+  if(sim.chat){simInput.focus();simRender("チャット欄が開いています。Escで閉じましょう。");}
+  else{sim.gameFocus=true;sim.clicked=true;simScene.focus();simRender("ゲーム画面を操作中です。Wを押して前へ進みましょう。");}
+};
+simInput.addEventListener("input",()=>simRender("入力はチャット欄に入っています。Escで閉じましょう。"));
+simInput.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="w"&&!e.isComposing){e.preventDefault();simW();}});
+document.addEventListener("keydown",e=>{
+  if($("#keyboard").classList.contains("hidden"))return;
+  if(e.key==="Escape" && sim.chat){e.preventDefault();simEsc();return;}
+  if(e.key.toLowerCase()==="w" && !e.isComposing && e.target!==simInput && (e.target===simScene || e.target===document.body)) {e.preventDefault();simW();}
+});
+$("#sim-reset").onclick=()=>{
+  sim={chat:true,english:false,gameFocus:false,moved:0,closed:false,switched:false,clicked:false};
+  simInput.value="ｗ";simMenu(false);simRender("最初の状態に戻しました。チャット欄にWを押してみましょう。");
+};
+simMenu(false);simRender();show("home");
